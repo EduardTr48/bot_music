@@ -11,11 +11,27 @@ module.exports = {
       await command.execute(interaction, client);
     } catch (error) {
       console.error(`❌ Error ejecutando /${interaction.commandName}:`, error);
-      const msg = { content: '❌ Hubo un error al ejecutar este comando.', ephemeral: true };
-      if (interaction.replied || interaction.deferred) {
-        await interaction.followUp(msg).catch(() => {});
-      } else {
-        await interaction.reply(msg).catch(() => {});
+      
+      const { EmbedBuilder } = require('discord.js');
+      const errorMsg = {
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xed4245)
+            .setDescription(`❌ Error: \`${error.message || 'Comando falló al ejecutarse'}\``)
+        ],
+        ephemeral: true
+      };
+
+      try {
+        if (interaction.deferred) {
+          await interaction.editReply(errorMsg);
+        } else if (!interaction.replied) {
+          await interaction.reply(errorMsg);
+        } else {
+          await interaction.followUp(errorMsg);
+        }
+      } catch (replyError) {
+        console.error('[Reply Error] No se pudo responder a la interacción:', replyError);
       }
     }
   },

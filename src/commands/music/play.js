@@ -41,14 +41,18 @@ module.exports = {
         ],
       });
     } catch (err) {
-      console.error(err);
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(0xed4245)
-            .setDescription(`❌ No se pudo reproducir: \`${err.message}\``),
-        ],
-      });
+      console.error('[Play Error]', err);
+      try {
+        await interaction.editReply({
+          embeds: [
+            new EmbedBuilder()
+              .setColor(0xed4245)
+              .setDescription(`❌ No se pudo reproducir: \`${err.message || 'Error desconocido'}\``),
+          ],
+        });
+      } catch (replyErr) {
+        console.error('[Reply Error] Fallo adicional al notificar el error:', replyErr);
+      }
     }
   },
 };

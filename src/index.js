@@ -5,6 +5,7 @@ const { YouTubePlugin } = require('@distube/youtube');
 const { YtDlpPlugin } = require('@distube/yt-dlp');
 const { loadCommands } = require('./handlers/commands');
 const { loadEvents } = require('./handlers/events');
+const { cleanPlaylistParams } = require('./utils/helpers');
 
 async function main() {
   // ─── Pre-inicializar libsodium ────────────────────────────────────────────────
@@ -30,9 +31,11 @@ async function main() {
 
   // Magia negra: Obligamos al YouTubePlugin a usar el extractor de yt-dlp
   // para saltarnos el bloqueo 403 de YouTube al descargar el audio.
+  // Además, eliminamos los parámetros de playlist (&list=, &index=) de la URL
+  // para que yt-dlp procese solo el video individual y no toda la playlist.
   ytPlugin.getStreamURL = async (song) => {
     if (!song.url) throw new Error("No URL found to extract stream");
-    return ytdlpPlugin.getStreamURL(song);
+    return ytdlpPlugin.getStreamURL({ url: cleanPlaylistParams(song.url) });
   };
 
   // ─── DisTube ─────────────────────────────────────────────────────────────────

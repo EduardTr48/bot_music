@@ -33,10 +33,11 @@ En sistemas operativos Windows, cargar `@discordjs/voice` antes de que `libsodiu
 ### Técnica 2: Híbrido de Búsqueda y Extracción (`index.js`)
 Dado que `@distube/youtube` (ytdl-core) está bloqueado por YouTube pero es el mejor buscando, y `@distube/yt-dlp` evade bloqueos pero es malo buscando texto plano:
 **Solución:** Se instancian ambos plugins. Al `YouTubePlugin` se le inyecta una función que sobrescribe su método de descarga, diciéndole: *"Si encuentras la canción, pásale el Link inmediatamente al plugin de `yt-dlp` para que él extraiga el audio"*.
+Además, se limpian los parámetros de playlist (`&list=`, `&index=`) de la URL antes de pasarla a yt-dlp. Esto es necesario porque cuando las canciones provienen de una playlist de YouTube, la librería `ytpl` devuelve URLs con estos parámetros (ej: `watch?v=xxx&list=PLyyy&index=1`). Si yt-dlp recibe una URL con `&list=`, intenta procesar toda la playlist en vez de solo el video, causando que la reproducción se bloquee.
 ```javascript
 ytPlugin.getStreamURL = async (song) => {
   if (!song.url) throw new Error("No URL found to extract stream");
-  return ytdlpPlugin.getStreamURL(song);
+  return ytdlpPlugin.getStreamURL({ url: cleanPlaylistParams(song.url) });
 };
 ```
 
@@ -47,4 +48,5 @@ El plugin `@distube/yt-dlp` usaba una función llamada `spawn` que partía este 
 - Se usó `patch-package` para modificar `node_modules/@distube/yt-dlp/dist/index.js`.
 - Se reemplazó `spawn` por `execFile`.
 - Se le asignó a Node.js un buffer gigante (`maxBuffer: 10 MB`) para que espere y agrupe los 600KB enteros en la RAM antes de intentar leerlos.
+- Se añadió `noPlaylist: true` al método `getStreamURL` del plugin para forzar que yt-dlp extraiga solo el video individual cuando recibe una URL que contiene parámetros de playlist.
 - Se añadió un script `postinstall` en `package.json` para que este parche del core interno se aplique automáticamente cada vez que alguien ejecute `npm install` en este proyecto, asegurando que el bug nunca vuelva.

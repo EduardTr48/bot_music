@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { requireVoiceChannel } = require('../../utils/helpers');
 const { RepeatMode } = require('distube');
 
 const MODES = {
@@ -24,6 +25,8 @@ module.exports = {
     ),
 
   async execute(interaction, client) {
+    if (!(await requireVoiceChannel(interaction))) return;
+
     const queue = client.distube.getQueue(interaction.guildId);
 
     if (!queue) {

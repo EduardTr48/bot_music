@@ -7,7 +7,11 @@
     "start": "node src/index.js",
     "deploy": "node src/deploy-commands.js",
     "dev": "nodemon src/index.js",
+    "test": "jest --testPathPatterns=tests/ --forceExit",
     "postinstall": "patch-package"
+  },
+  "jest": {
+    "testEnvironment": "node"
   },
   "dependencies": {
     "@discordjs/opus": "^0.10.0",
@@ -27,6 +31,7 @@
   },
   "type": "commonjs",
   "devDependencies": {
+    "jest": "^30.2.0",
     "nodemon": "^3.1.14",
     "patch-package": "^8.0.1"
   }

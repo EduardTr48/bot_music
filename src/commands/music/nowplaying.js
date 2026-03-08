@@ -1,25 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-
-/**
- * Genera una barra de progreso visual
- * @param {number} current  Segundos actuales
- * @param {number} total    Duración total en segundos
- * @param {number} size     Longitud de la barra
- */
-function buildProgressBar(current, total, size = 20) {
-  if (!total) return `\`[${'▬'.repeat(size)}]\``;
-  const progress = Math.round((current / total) * size);
-  const filled = '▬'.repeat(Math.max(0, progress));
-  const empty = '▬'.repeat(Math.max(0, size - progress));
-  return `\`[${filled}🔘${empty}]\``;
-}
-
-/** Formatea segundos a mm:ss */
-function formatTime(seconds) {
-  const m = Math.floor(seconds / 60);
-  const s = String(Math.floor(seconds % 60)).padStart(2, '0');
-  return `${m}:${s}`;
-}
+const { buildProgressBar, formatTime } = require('../../utils/helpers');
 
 module.exports = {
   data: new SlashCommandBuilder()

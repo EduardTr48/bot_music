@@ -74,6 +74,7 @@ npm run dev
 | `/shuffle` | Mezcla la cola aleatoriamente |
 | `/seek <tiempo>` | Salta a un momento (ej: `1:30`) |
 | `/remove <posición>` | Elimina una canción de la cola |
+| `/leave` | Desconecta el bot del canal de voz y limpia la cola |
 
 ### ⚙️ General
 | Comando | Descripción |
@@ -92,6 +93,8 @@ bot_discord_music/
 │   ├── handlers/
 │   │   ├── commands.js           # Cargador de comandos
 │   │   └── events.js             # Cargador de eventos
+│   ├── utils/
+│   │   └── helpers.js            # Funciones utilitarias compartidas
 │   ├── events/
 │   │   ├── ready.js
 │   │   ├── interactionCreate.js
@@ -116,12 +119,31 @@ bot_discord_music/
 │           ├── loop.js
 │           ├── shuffle.js
 │           ├── seek.js
-│           └── remove.js
+│           ├── remove.js
+│           └── leave.js
+├── tests/
+│   ├── helpers.test.js           # Tests de funciones utilitarias
+│   └── commands.test.js          # Tests de comandos (estructura y lógica)
 ├── .env                          # (no subir a Git)
 ├── .env.example
 ├── .gitignore
 └── package.json
 ```
+
+## 🧪 Tests
+
+El proyecto incluye una suite de tests unitarios con **Jest**.
+
+```powershell
+npm test
+```
+
+Los tests cubren:
+- Funciones utilitarias (`parseTime`, `formatTime`, `buildProgressBar`)
+- Estructura de todos los módulos de comandos
+- Lógica de validación (canal de voz, cola vacía, estado de pausa, etc.)
+
+---
 
 ## 🔧 Solución de problemas
 

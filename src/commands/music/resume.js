@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { requireVoiceChannel } = require('../../utils/helpers');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -6,6 +7,8 @@ module.exports = {
     .setDescription('Reanuda la reproducción'),
 
   async execute(interaction, client) {
+    if (!(await requireVoiceChannel(interaction))) return;
+
     const queue = client.distube.getQueue(interaction.guildId);
 
     if (!queue) {

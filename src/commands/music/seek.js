@@ -1,14 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-
-/** Convierte "m:ss" o "ss" a segundos */
-function parseTime(str) {
-  const parts = str.split(':').map(Number);
-  if (parts.some(isNaN)) return null;
-  if (parts.length === 1) return parts[0];
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  return null;
-}
+const { parseTime, requireVoiceChannel } = require('../../utils/helpers');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -22,6 +13,8 @@ module.exports = {
     ),
 
   async execute(interaction, client) {
+    if (!(await requireVoiceChannel(interaction))) return;
+
     const queue = client.distube.getQueue(interaction.guildId);
 
     if (!queue) {

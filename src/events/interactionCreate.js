@@ -1,3 +1,5 @@
+const { EmbedBuilder } = require('discord.js');
+
 module.exports = {
   name: 'interactionCreate',
   once: false,
@@ -12,7 +14,6 @@ module.exports = {
     } catch (error) {
       console.error(`❌ Error ejecutando /${interaction.commandName}:`, error);
       
-      const { EmbedBuilder } = require('discord.js');
       const errorMsg = {
         embeds: [
           new EmbedBuilder()

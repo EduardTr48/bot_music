@@ -5,7 +5,7 @@
 
 // helpers.js uses a conditional require('discord.js') inside requireVoiceChannel
 // so we only test the pure utility functions here.
-const { parseTime, formatTime, buildProgressBar } = require('../src/utils/helpers');
+const { parseTime, formatTime, buildProgressBar, cleanPlaylistParams } = require('../src/utils/helpers');
 
 // ─── parseTime ────────────────────────────────────────────────────────────────
 
@@ -100,5 +100,44 @@ describe('buildProgressBar', () => {
   test('never produces negative repetitions', () => {
     // current > total edge case: progress > size
     expect(() => buildProgressBar(200, 100, 10)).not.toThrow();
+  });
+});
+
+// ─── cleanPlaylistParams ──────────────────────────────────────────────────────
+
+describe('cleanPlaylistParams', () => {
+  test('removes list and index params from YouTube watch URLs', () => {
+    const url = 'https://www.youtube.com/watch?v=abc123&list=PLxyz&index=3';
+    expect(cleanPlaylistParams(url)).toBe('https://www.youtube.com/watch?v=abc123');
+  });
+
+  test('removes only list param when index is absent', () => {
+    const url = 'https://www.youtube.com/watch?v=abc123&list=PLxyz';
+    expect(cleanPlaylistParams(url)).toBe('https://www.youtube.com/watch?v=abc123');
+  });
+
+  test('returns the same URL when no playlist params exist', () => {
+    const url = 'https://www.youtube.com/watch?v=abc123';
+    expect(cleanPlaylistParams(url)).toBe('https://www.youtube.com/watch?v=abc123');
+  });
+
+  test('handles youtu.be short URLs without playlist params', () => {
+    const url = 'https://youtu.be/abc123';
+    expect(cleanPlaylistParams(url)).toBe('https://youtu.be/abc123');
+  });
+
+  test('handles youtu.be short URLs with list param', () => {
+    const url = 'https://youtu.be/abc123?list=PLxyz';
+    expect(cleanPlaylistParams(url)).toBe('https://youtu.be/abc123');
+  });
+
+  test('returns the original string for invalid URLs', () => {
+    expect(cleanPlaylistParams('not a url')).toBe('not a url');
+    expect(cleanPlaylistParams('')).toBe('');
+  });
+
+  test('preserves other query params', () => {
+    const url = 'https://www.youtube.com/watch?v=abc123&list=PLxyz&t=30';
+    expect(cleanPlaylistParams(url)).toBe('https://www.youtube.com/watch?v=abc123&t=30');
   });
 });

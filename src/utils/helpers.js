@@ -62,4 +62,22 @@ async function requireVoiceChannel(interaction) {
   return true;
 }
 
-module.exports = { buildProgressBar, formatTime, parseTime, requireVoiceChannel };
+/**
+ * Elimina los parámetros de playlist (&list=, &index=) de una URL de YouTube.
+ * Esto evita que yt-dlp intente procesar toda la playlist cuando solo
+ * se necesita obtener el stream de un video individual.
+ * @param {string} url
+ * @returns {string}
+ */
+function cleanPlaylistParams(url) {
+  try {
+    const u = new URL(url);
+    u.searchParams.delete('list');
+    u.searchParams.delete('index');
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+module.exports = { buildProgressBar, formatTime, parseTime, requireVoiceChannel, cleanPlaylistParams };
